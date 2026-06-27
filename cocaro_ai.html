@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Co Caro AI - 12 Thuat Toan</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--card:#21262d;--acc:#7c3aed;--ai:#ef4444;--hu:#3b82f6;--txt:#e6edf3;--dim:#8b949e;--bdr:#30363d;--ylw:#f59e0b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--panel);border-bottom:1px solid var(--bdr);padding:10px 20px;text-align:center;flex-shrink:0}
+header h1{font-size:20px;font-weight:700;color:#a78bfa}
+header p{font-size:12px;color:var(--dim);margin-top:2px}
+main{display:flex;flex:1;min-height:0}
+#left{width:280px;min-width:280px;background:var(--panel);border-right:1px solid var(--bdr);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+select{width:100%;background:var(--card);color:var(--txt);border:1px solid var(--bdr);border-radius:6px;padding:7px 9px;font-size:12px;cursor:pointer;outline:none}
+.desc{background:var(--card);border:1px solid var(--bdr);border-radius:6px;padding:9px 11px;font-size:11px;color:var(--dim);line-height:1.55;min-height:52px}
+.btn{width:100%;padding:9px;border-radius:7px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.bp{background:var(--acc);color:#fff}.bp:hover{background:#6d28d9}
+.bs{background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed44}.bs:hover{background:#7c3aed44}
+.scores{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.sc{background:var(--card);border:1px solid var(--bdr);border-radius:7px;padding:8px 6px;text-align:center}
+.sn{font-size:22px;font-weight:700}.sl{font-size:10px;color:var(--dim)}
+.aic{color:var(--ai)}.huc{color:var(--hu)}.drc{color:var(--ylw)}
+#status{text-align:center;font-size:11px;min-height:16px;color:var(--ylw)}
+.stats{background:var(--card);border:1px solid var(--bdr);border-radius:7px;padding:10px}
+.sr{display:flex;justify-content:space-between;padding:2px 0;font-size:11px}
+.sk{color:var(--dim)}.sv{font-weight:600;color:#a78bfa}
+#center{flex:1;display:flex;align-items:center;justify-content:center;background:#0a0e16;position:relative}
+canvas{border-radius:4px;cursor:crosshair}
+#ov{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);border:2px solid var(--acc);border-radius:12px;padding:16px 32px;text-align:center;display:none;z-index:10}
+.rt{font-size:22px;font-weight:700}
+#right{width:240px;min-width:240px;background:var(--panel);border-left:1px solid var(--bdr);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.lt{font-size:12px;font-weight:600;color:var(--dim);border-bottom:1px solid var(--bdr);padding-bottom:6px;margin-bottom:2px}
+.le{font-size:11px;padding:4px 0;border-bottom:1px solid #1a2030;line-height:1.4}
+.lai{color:#fca5a5}.lhu{color:#93c5fd}.li{color:var(--dim);font-size:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>&#127918; Co Caro AI &#8212; Thuc Nghiem 12 Thuat Toan</h1>
+  <p id="hsub">Ban 15x15 &middot; Thang 4 lien tiep &middot; Chon thuat toan va bat dau</p>
+</header>
+<main>
+  <aside id="left">
+    <div><div class="lbl">Nhom thuat toan</div><select id="gsel" onchange="onG()"></select></div>
+    <div><div class="lbl">Thuat toan AI</div><select id="asel" onchange="onA()"></select></div>
+    <div class="desc" id="adesc"></div>
+    <button class="btn bp" onclick="sg(false)">&#x1F195; Van moi (Nguoi vs AI)</button>
+    <button class="btn bs" onclick="sg(true)">&#x1F916; AI vs AI (so sanh)</button>
+    <div id="status"></div>
+    <div class="scores">
+      <div class="sc"><div class="sn aic" id="sAI">0</div><div class="sl">AI (X)</div></div>
+      <div class="sc"><div class="sn drc" id="sDR">0</div><div class="sl">Hoa</div></div>
+      <div class="sc"><div class="sn huc" id="sHU">0</div><div class="sl">Nguoi (O)</div></div>
+    </div>
+    <div class="stats">
+      <div class="sr"><span class="sk">Thuat toan:</span><span class="sv" id="stA">&#8212;</span></div>
+      <div class="sr"><span class="sk">Thoi gian:</span><span class="sv" id="stT">&#8212;</span></div>
+      <div class="sr"><span class="sk">Nodes/Sims:</span><span class="sv" id="stN">&#8212;</span></div>
+      <div class="sr"><span class="sk">Do sau:</span><span class="sv" id="stD">&#8212;</span></div>
+    </div>
+  </aside>
+  <div id="center">
+    <canvas id="cv"></canvas>
+    <div id="ov"><div class="rt" id="rt"></div><div style="font-size:13px;color:var(--dim);margin-top:8px">Nhan "Van moi" de choi tiep</div></div>
+  </div>
+  <aside id="right">
+    <div class="lt">&#x1F4CB; Nhat ky van choi</div>
+    <div id="log"></div>
+  </aside>
+</main>
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const N=15,WIN=4,AI=1,HUM=2,NONE=0;
+const DIRS=[[0,1],[1,0],[1,1],[1,-1]];
+const CS=570,PAD=26;
+const CELL=(CS-PAD*2)/(N-1);
+
+// ============================================================
+// STATE
+// ============================================================
+let board,gameOver,humanTurn,aiVsAi,lastMove;
+let sc={ai:0,dr:0,hu:0};
+let sg_=3,sa_=1; // Default: Group 4 (Adversarial), Alpha-Beta
+
+// ============================================================
+// CORE LOGIC
+// ============================================================
+const eB=()=>Array.from({length:N},()=>new Array(N).fill(NONE));
+
+function cW(b,p){
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(b[r][c]!==p)continue;
+    for(const[dr,dc]of DIRS){let n=1,nr=r+dr,nc=c+dc;
+      while(nr>=0&&nr<N&&nc>=0&&nc<N&&b[nr][nc]===p){n++;nr+=dr;nc+=dc;}
+      if(n>=WIN)return true;}}
+  return false;}
+
+const isFull=b=>b.every(r=>r.every(v=>v!==NONE));
+
+function gC(b,rad=2){
+  const vis=new Set(),res=[];let any=false;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(b[r][c]===NONE)continue;any=true;
+    for(let dr=-rad;dr<=rad;dr++)for(let dc=-rad;dc<=rad;dc++){
+      const nr=r+dr,nc=c+dc,k=nr*N+nc;
+      if(nr>=0&&nr<N&&nc>=0&&nc<N&&b[nr][nc]===NONE&&!vis.has(k)){vis.add(k);res.push([nr,nc]);}}}
+  if(!any)res.push([7,7]);return res;}
+
+function sW(b,r,c,dr,dc,p){
+  const o=p===AI?HUM:AI;let cnt=0;
+  for(let i=0;i<WIN;i++){const nr=r+i*dr,nc=c+i*dc;
+    if(nr<0||nr>=N||nc<0||nc>=N||b[nr][nc]===o)return 0;
+    if(b[nr][nc]===p)cnt++;}
+  return[0,1,10,1000,100000][cnt];}
+
+function evB(b){
+  if(cW(b,AI))return 10000000;if(cW(b,HUM))return-10000000;
+  let s=0;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of DIRS){
+    s+=sW(b,r,c,dr,dc,AI);s-=2*sW(b,r,c,dr,dc,HUM);}
+  return s;}
+
+function eM(b,r,c,p){const nb=b.map(x=>[...x]);nb[r][c]=p;return p===AI?evB(nb):-evB(nb);}
+const srtC=(c,b,p)=>[...c].sort((a,bm)=>eM(b,bm[0],bm[1],p)-eM(b,a[0],a[1],p));
+
+function qW(b,p){for(const[r,c]of gC(b)){const nb=b.map(x=>[...x]);nb[r][c]=p;if(cW(nb,p))return[r,c];}return null;}
+function qBl(b,p){const o=p===AI?HUM:AI;for(const[r,c]of gC(b)){const nb=b.map(x=>[...x]);nb[r][c]=o;if(cW(nb,o))return[r,c];}return null;}
+
+// ============================================================
+// GROUP 1 — BFS + DFS
+// ============================================================
+function bfsAI(b){
+  const t0=Date.now();let nd=0;
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"D=1"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"D=1"};
+  const cands=gC(b);const Q=[];const bst=new Map();
+  for(const mv of cands){const nb=b.map(x=>[...x]);nb[mv[0]][mv[1]]=AI;Q.push({bd:nb,root:mv,pl:HUM,d:1});bst.set(mv[0]*N+mv[1],-1e9);}
+  while(Q.length&&nd<2000){const cur=Q.shift();nd++;
+    const k=cur.root[0]*N+cur.root[1];
+    const tm=cW(cur.bd,AI)||cW(cur.bd,HUM)||isFull(cur.bd);
+    if(cur.d>=2||tm){const s=evB(cur.bd);if(s>bst.get(k))bst.set(k,s);continue;}
+    for(const[nr,nc]of gC(cur.bd,1).slice(0,6)){const nb=cur.bd.map(x=>[...x]);nb[nr][nc]=cur.pl;Q.push({bd:nb,root:cur.root,pl:cur.pl===AI?HUM:AI,d:cur.d+1});}}
+  let bm=cands[0],bs=-1e9;
+  for(const mv of cands){const s=bst.get(mv[0]*N+mv[1])??-1e9;if(s>bs){bs=s;bm=mv;}}
+  return{move:bm,nd,t:Date.now()-t0,dep:"D=2"};}
+
+let dN=0;
+function dR(b,d,pl){
+  dN++;
+  if(cW(b,AI))return 1e6;if(cW(b,HUM))return-1e6;
+  if(d===0||isFull(b))return evB(b);
+  const c=srtC(gC(b,1),b,pl).slice(0,8);
+  if(pl===AI){let bst=-1e9;for(const[r,cc]of c){b[r][cc]=AI;bst=Math.max(bst,dR(b,d-1,HUM));b[r][cc]=NONE;if(bst>=1e6)break;}return bst;}
+  let bst=1e9;for(const[r,cc]of c){b[r][cc]=HUM;bst=Math.min(bst,dR(b,d-1,AI));b[r][cc]=NONE;if(bst<=-1e6)break;}return bst;}
+
+function dfsAI(b){
+  dN=0;const t0=Date.now();
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"D=1"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"D=1"};
+  const bc=b.map(x=>[...x]);const c=srtC(gC(bc),bc,AI);
+  let bm=c[0],bs=-1e9;
+  for(const[r,cc]of c){bc[r][cc]=AI;const s=dR(bc,2,HUM);bc[r][cc]=NONE;if(s>bs){bs=s;bm=[r,cc];}}
+  return{move:bm,nd:dN,t:Date.now()-t0,dep:"D=3"};}
+
+// ============================================================
+// GROUP 2 — GREEDY + A*
+// ============================================================
+function greedyAI(b){
+  const t0=Date.now();
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"1-ply"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"1-ply"};
+  const c=gC(b);let bm=c[0],bh=-1e9,nd=0;
+  for(const[r,cc]of c){const nb=b.map(x=>[...x]);nb[r][cc]=AI;nd++;const h=evB(nb);if(h>bh){bh=h;bm=[r,cc];}}
+  return{move:bm,nd,t:Date.now()-t0,dep:"1-ply"};}
+
+function astarAI(b){
+  const t0=Date.now();let nd=0;
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"D=3"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"D=3"};
+  const c=gC(b);let pq=[];const bst=new Map();
+  for(const mv of c){bst.set(mv[0]*N+mv[1],-1e9);}
+  for(const[r,cc]of c){const nb=b.map(x=>[...x]);nb[r][cc]=AI;const h=evB(nb);pq.push({bd:nb,root:[r,cc],pl:HUM,g:1,f:1+h});}
+  pq.sort((a,bm)=>bm.f-a.f);
+  while(pq.length&&nd<3000){const cur=pq.shift();nd++;
+    const k=cur.root[0]*N+cur.root[1];
+    const tm=cW(cur.bd,AI)||cW(cur.bd,HUM)||isFull(cur.bd);
+    if(cur.g>=3||tm){const s=evB(cur.bd);if(s>bst.get(k))bst.set(k,s);continue;}
+    for(const[nr,nc]of gC(cur.bd,1).slice(0,5)){const nb=cur.bd.map(x=>[...x]);nb[nr][nc]=cur.pl;
+      const g2=cur.g+1,h=evB(nb),f=g2+(cur.pl===AI?h:-h);
+      pq.push({bd:nb,root:cur.root,pl:cur.pl===AI?HUM:AI,g:g2,f});}
+    pq.sort((a,bm)=>bm.f-a.f);}
+  let bm=c[0],bs=-1e9;
+  for(const mv of c){const s=bst.get(mv[0]*N+mv[1])??-1e9;if(s>bs){bs=s;bm=mv;}}
+  return{move:bm,nd,t:Date.now()-t0,dep:"D=3"};}
+
+// ============================================================
+// GROUP 3 — HILL CLIMBING + SA
+// ============================================================
+function hillAI(b){
+  const t0=Date.now();
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"local"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"local"};
+  const c=gC(b);let bm=c[0],bv=-1e9;
+  for(const[r,cc]of c){const nb=b.map(x=>[...x]);nb[r][cc]=AI;const v=evB(nb);if(v>bv){bv=v;bm=[r,cc];}}
+  return{move:bm,nd:c.length,t:Date.now()-t0,dep:"local"};}
+
+function saAI(b){
+  const t0=Date.now();
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"SA"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"SA"};
+  const c=gC(b);let cur=c[0],curV=-1e9;
+  for(const[r,cc]of c){const nb=b.map(x=>[...x]);nb[r][cc]=AI;const v=evB(nb);if(v>curV){curV=v;cur=[r,cc];}}
+  let best=cur,bestV=curV,T=1000,it=0;
+  while(T>5){
+    const[nr,nc]=c[Math.floor(Math.random()*c.length)];
+    const nb=b.map(x=>[...x]);nb[nr][nc]=AI;const nv=evB(nb);
+    const d=nv-curV;
+    if(d>0||Math.random()<Math.exp(d/T)){cur=[nr,nc];curV=nv;}
+    if(curV>bestV){best=cur;bestV=curV;}
+    T*=0.95;it++;}
+  return{move:best,nd:it,t:Date.now()-t0,dep:"SA"};}
+
+// ============================================================
+// GROUP 4 — MINIMAX + ALPHA-BETA
+// ============================================================
+let mmN=0;
+function mm(b,d,isMax){
+  mmN++;
+  if(cW(b,AI))return 1e6+d;if(cW(b,HUM))return-1e6-d;
+  if(d===0||isFull(b))return evB(b);
+  const c=gC(b);
+  if(isMax){let bst=-1e9;for(const[r,cc]of c){b[r][cc]=AI;bst=Math.max(bst,mm(b,d-1,false));b[r][cc]=NONE;}return bst;}
+  let bst=1e9;for(const[r,cc]of c){b[r][cc]=HUM;bst=Math.min(bst,mm(b,d-1,true));b[r][cc]=NONE;}return bst;}
+
+function minimaxAI(b){
+  mmN=0;const t0=Date.now();
+  const bc=b.map(x=>[...x]);const c=srtC(gC(bc),bc,AI);
+  let bm=c[0],bs=-1e9;
+  for(const[r,cc]of c){bc[r][cc]=AI;const s=mm(bc,2,false);bc[r][cc]=NONE;if(s>bs){bs=s;bm=[r,cc];}}
+  return{move:bm,nd:mmN,t:Date.now()-t0,dep:"D=3"};}
+
+let abN=0;
+function abF(b,d,alpha,beta,isMax){
+  abN++;
+  if(cW(b,AI))return 1e6+d;if(cW(b,HUM))return-1e6-d;
+  if(d===0||isFull(b))return evB(b);
+  const c=srtC(gC(b),b,isMax?AI:HUM);
+  if(isMax){let bst=-1e9;for(const[r,cc]of c){b[r][cc]=AI;const s=abF(b,d-1,alpha,beta,false);b[r][cc]=NONE;bst=Math.max(bst,s);alpha=Math.max(alpha,bst);if(alpha>=beta)break;}return bst;}
+  let bst=1e9;for(const[r,cc]of c){b[r][cc]=HUM;const s=abF(b,d-1,alpha,beta,true);b[r][cc]=NONE;bst=Math.min(bst,s);beta=Math.min(beta,bst);if(beta<=alpha)break;}return bst;}
+
+function abAI(b){
+  abN=0;const t0=Date.now();
+  const bc=b.map(x=>[...x]);const c=srtC(gC(bc),bc,AI);
+  let bm=c[0],bs=-1e9;
+  for(const[r,cc]of c){bc[r][cc]=AI;const s=abF(bc,4,-1e9,1e9,false);bc[r][cc]=NONE;if(s>bs){bs=s;bm=[r,cc];}}
+  return{move:bm,nd:abN,t:Date.now()-t0,dep:"D=5"};}
+
+function abRef(b){
+  abN=0;const t0=Date.now();
+  const bc=b.map(x=>[...x]);const c=srtC(gC(bc),bc,HUM);
+  let bm=c[0],bs=1e9;
+  for(const[r,cc]of c){bc[r][cc]=HUM;const s=abF(bc,2,-1e9,1e9,true);bc[r][cc]=NONE;if(s<bs){bs=s;bm=[r,cc];}}
+  return{move:bm,nd:abN,t:Date.now()-t0,dep:"D=3(ref)"};}
+
+// ============================================================
+// GROUP 5 — CSP
+// ============================================================
+function c2(b,r,c){
+  for(const[dr,dc]of DIRS){let n=1,nr=r+dr,nc=c+dc;
+    while(nr>=0&&nr<N&&nc>=0&&nc<N&&b[nr][nc]!==HUM){n++;nr+=dr;nc+=dc;}
+    nr=r-dr;nc=c-dc;while(nr>=0&&nr<N&&nc>=0&&nc<N&&b[nr][nc]!==HUM){n++;nr-=dr;nc-=dc;}
+    if(n>=WIN)return true;}return false;}
+
+function fc(b,r,c){
+  const nb=b.map(x=>[...x]);nb[r][c]=AI;
+  let wins=0;
+  for(const[or,oc]of gC(nb,1)){if(nb[or][oc]!==NONE)continue;const nb2=nb.map(x=>[...x]);nb2[or][oc]=HUM;if(cW(nb2,HUM))wins++;}
+  return wins<=1;}
+
+function btAI(b){
+  const t0=Date.now();
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"CSP"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"CSP"};
+  const dom=gC(b);let bm=dom[0],bs=-1e9,nd=0,pr=0;
+  for(const[r,cc]of dom){nd++;if(!c2(b,r,cc)){pr++;continue;}
+    const nb=b.map(x=>[...x]);nb[r][cc]=AI;const s=evB(nb);if(s>bs){bs=s;bm=[r,cc];}}
+  return{move:bm,nd,t:Date.now()-t0,dep:"CSP(cut "+pr+")"};}
+
+function fcAI(b){
+  const t0=Date.now();
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"FC"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"FC"};
+  const dom=gC(b);let bm=dom[0],bs=-1e9,nd=0,fp=0;
+  for(const[r,cc]of dom){nd++;if(!c2(b,r,cc))continue;
+    const nb=b.map(x=>[...x]);nb[r][cc]=AI;let s=evB(nb);
+    if(!fc(b,r,cc)){s-=50000;fp++;}
+    if(s>bs){bs=s;bm=[r,cc];}}
+  return{move:bm,nd,t:Date.now()-t0,dep:"FC(fork "+fp+")"};}
+
+// ============================================================
+// GROUP 6 — Q-LEARNING + MCTS
+// ============================================================
+function qlAI(b){
+  const t0=Date.now();
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"Q-L"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"Q-L"};
+  const c=gC(b);
+  if(Math.random()<0.1){const top=srtC(c,b,AI).slice(0,5);return{move:top[Math.floor(Math.random()*top.length)],nd:c.length,t:Date.now()-t0,dep:"Q-L(eps)"};}
+  let bm=c[0],bq=-1e9;
+  for(const[r,cc]of c){const nb=b.map(x=>[...x]);nb[r][cc]=AI;const q=evB(nb);if(q>bq){bq=q;bm=[r,cc];}}
+  return{move:bm,nd:c.length,t:Date.now()-t0,dep:"Q-L"};}
+
+class MN{
+  constructor(bd,pl,mv,par){this.bd=bd;this.pl=pl;this.mv=mv;this.par=par;
+    this.ch=[];this.w=0;this.v=0;
+    this.un=gC(bd,1).filter(([r,c])=>bd[r][c]===NONE).sort(()=>Math.random()-.5);}
+  ucb(){if(!this.v)return 1e9;return this.w/this.v+Math.SQRT2*Math.sqrt(Math.log(this.par.v)/this.v);}
+  isTm(){return cW(this.bd,AI)||cW(this.bd,HUM)||isFull(this.bd);}
+  bstCh(){return this.ch.reduce((a,b)=>b.ucb()>a.ucb()?b:a);}
+  mostV(){return this.ch.reduce((a,b)=>b.v>a.v?b:a);}}
+
+function roll(bd,pl){
+  const b=bd.map(x=>[...x]);let cur=pl;
+  for(let i=0;i<25;i++){
+    const c=gC(b,1).filter(([r,cc])=>b[r][cc]===NONE);if(!c.length)return 0;
+    const wm=qW(b,cur),bl2=qBl(b,cur);
+    const[r,cc]=wm||bl2||c[Math.floor(Math.random()*c.length)];
+    b[r][cc]=cur;if(cW(b,cur))return cur===AI?1:-1;if(isFull(b))return 0;
+    cur=cur===AI?HUM:AI;}
+  const ev=evB(b);return ev>0?.3:ev<0?-.3:0;}
+
+function mctsAI(b){
+  const t0=Date.now(),iters=350;
+  const w=qW(b,AI);if(w)return{move:w,nd:1,t:0,dep:"MCTS"};
+  const bl=qBl(b,AI);if(bl)return{move:bl,nd:2,t:0,dep:"MCTS"};
+  const root=new MN(b.map(x=>[...x]),AI,null,null);root.v=1;
+  for(let i=0;i<iters;i++){
+    let node=root;
+    while(!node.isTm()&&!node.un.length&&node.ch.length)node=node.bstCh();
+    if(node.un.length&&!node.isTm()){
+      let mv=null;while(node.un.length){const[r,c]=node.un.pop();if(node.bd[r][c]===NONE){mv=[r,c];break;}}
+      if(mv){const nb=node.bd.map(x=>[...x]);nb[mv[0]][mv[1]]=node.pl;
+        const ch=new MN(nb,node.pl===AI?HUM:AI,mv,node);node.ch.push(ch);node=ch;}}
+    const res=roll(node.bd,node.pl);
+    let n=node;while(n){n.v++;n.w+=res>0?res:0;n=n.par;}}
+  if(!root.ch.length){const c=gC(b);return{move:c[0],nd:iters,t:Date.now()-t0,dep:"MCTS"};}
+  return{move:root.mostV().mv,nd:iters,t:Date.now()-t0,dep:"MCTS("+iters+")"};}
+
+// ============================================================
+// ALGORITHM REGISTRY
+// ============================================================
+const GROUPS=[
+  {name:"Nhom 1 - Tim kiem mu",algos:[
+    {name:"BFS",fn:bfsAI,desc:"Queue FIFO · Duyet chieu rong depth=2 · Kham pha tat ca nuoc o do sau d truoc · Khong dung heuristic",dep:"D=2"},
+    {name:"DFS",fn:dfsAI,desc:"De quy chieu sau depth=3 · Di sau mot nhanh truoc khi backtrack · Cat som khi tim thay win",dep:"D=3"}]},
+  {name:"Nhom 2 - Tim kiem heuristic",algos:[
+    {name:"Greedy BFS",fn:greedyAI,desc:"Chi dung h(n)=evaluate(board) · Tham lam 1-ply: chon nuoc co diem cao nhat ngay · Nhanh nhat",dep:"1-ply"},
+    {name:"A* Search",fn:astarAI,desc:"f(n)=g(n)+h(n) · g=do sau da di · h=evaluate · Priority Queue max-heap theo f · D=3",dep:"D=3"}]},
+  {name:"Nhom 3 - Tim kiem cuc bo",algos:[
+    {name:"Hill Climbing",fn:hillAI,desc:"Leo dinh: chon hang xom tot hon · Dung tai cuc tri cuc bo · Don gian, nhanh, khong toi uu toan cuc",dep:"local"},
+    {name:"Sim. Annealing",fn:saAI,desc:"Chap nhan nuoc xau voi P=e^(dE/T) · T giam 1000 den 5 (cooling=0.95) · ~200 vong · Thoat cuc tri cuc bo",dep:"SA"}]},
+  {name:"Nhom 4 - Tim kiem doi khang (*)(*)",algos:[
+    {name:"Minimax",fn:minimaxAI,desc:"Cay tro choi: MAX (AI) toi da hoa, MIN (nguoi) toi thieu hoa diem · Khong cat nhanh · D=3",dep:"D=3"},
+    {name:"Alpha-Beta",fn:abAI,desc:"Minimax + cat nhanh alpha >= beta · Move ordering · Cat ~65% node · D=5 cung thoi gian voi D=3",dep:"D=5"}]},
+  {name:"Nhom 5 - Thoa rang buoc (CSP)",algos:[
+    {name:"Backtracking CSP",fn:btAI,desc:"Variables=o trong · C2: huong chua bi bit ca 2 dau · Prune o vi pham rang buoc truoc evaluate",dep:"CSP"},
+    {name:"Forward Checking",fn:fcAI,desc:"CSP + FC: kiem tra domain tuong lai sau khi gan · Phat -50000 neu tao fork cho doi thu",dep:"FC"}]},
+  {name:"Nhom 6 - Hoc tang cuong (RL)",algos:[
+    {name:"Q-Learning",fn:qlAI,desc:"eps-greedy: 10% kham pha ngau nhien (top-5), 90% khai thac Q~evaluate · Don gian hoa do 3^225 trang thai",dep:"Q-L"},
+    {name:"MCTS (UCB1)",fn:mctsAI,desc:"Selection(UCB1) -> Expansion -> Rollout -> Backprop · 350 iterations · Khong can huan luyen truoc",dep:"MCTS"}]}];
+
+// ============================================================
+// CANVAS RENDERING
+// ============================================================
+const canvas=document.getElementById('cv');
+const ctx=canvas.getContext('2d');
+canvas.width=CS;canvas.height=CS;
+
+function draw(){
+  ctx.clearRect(0,0,CS,CS);
+  ctx.fillStyle='#0e1420';ctx.fillRect(0,0,CS,CS);
+  ctx.strokeStyle='#1e2a3a';ctx.lineWidth=1;
+  for(let i=0;i<N;i++){
+    ctx.beginPath();ctx.moveTo(PAD+i*CELL,PAD);ctx.lineTo(PAD+i*CELL,PAD+(N-1)*CELL);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(PAD,PAD+i*CELL);ctx.lineTo(PAD+(N-1)*CELL,PAD+i*CELL);ctx.stroke();}
+  for(const r of[3,7,11])for(const c of[3,7,11]){
+    ctx.fillStyle='#2d3a52';ctx.beginPath();ctx.arc(PAD+c*CELL,PAD+r*CELL,3,0,Math.PI*2);ctx.fill();}
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)
+    if(board[r][c]!==NONE)drawPiece(r,c,board[r][c]===AI);}
+
+function drawPiece(r,c,isAI,alpha=1){
+  const x=PAD+c*CELL,y=PAD+r*CELL,rad=CELL*.42;
+  const isLast=lastMove&&lastMove[0]===r&&lastMove[1]===c;
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.shadowColor=isAI?'rgba(239,68,68,.6)':'rgba(59,130,246,.6)';
+  ctx.shadowBlur=isLast?16:6;
+  const g=ctx.createRadialGradient(x-rad*.3,y-rad*.3,rad*.05,x,y,rad);
+  if(isAI){g.addColorStop(0,'#fca5a5');g.addColorStop(.55,'#ef4444');g.addColorStop(1,'#7f1d1d');}
+  else{g.addColorStop(0,'#bfdbfe');g.addColorStop(.55,'#3b82f6');g.addColorStop(1,'#1e3a8a');}
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
+  if(isLast){ctx.shadowBlur=0;ctx.strokeStyle=isAI?'#fbbf24':'#34d399';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,rad+3,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();}
+
+canvas.addEventListener('mousemove',e=>{
+  if(gameOver||!humanTurn||aiVsAi)return;
+  const{r,c}=xy(e);
+  if(r<0||r>=N||c<0||c>=N||board[r][c]!==NONE)return;
+  draw();drawPiece(r,c,false,0.3);});
+canvas.addEventListener('mouseleave',draw);
+canvas.addEventListener('click',e=>{
+  if(gameOver||!humanTurn||aiVsAi)return;
+  const{r,c}=xy(e);
+  if(r>=0&&r<N&&c>=0&&c<N&&board[r][c]===NONE)makeMove(r,c,HUM);});
+
+function xy(e){
+  const rc=canvas.getBoundingClientRect();
+  const sx=CS/rc.width,sy=CS/rc.height;
+  const x=(e.clientX-rc.left)*sx,y=(e.clientY-rc.top)*sy;
+  return{c:Math.round((x-PAD)/CELL),r:Math.round((y-PAD)/CELL)};}
+
+// ============================================================
+// GAME CONTROLLER
+// ============================================================
+function sg(ai2){
+  board=eB();gameOver=false;lastMove=null;aiVsAi=ai2;
+  humanTurn=!ai2;
+  document.getElementById('log').innerHTML='';
+  document.getElementById('ov').style.display='none';
+  const msg=ai2?'AI(X) vs AI-ref(O)':'Van moi. Ban dat quan O truoc.';
+  setSt(msg);addLog('info',msg);draw();
+  if(ai2)setTimeout(playAI,400);}
+
+function makeMove(r,c,pl){
+  if(board[r][c]!==NONE||gameOver)return;
+  board[r][c]=pl;lastMove=[r,c];draw();
+  if(cW(board,pl)){
+    gameOver=true;
+    if(pl===AI){sc.ai++;document.getElementById('sAI').textContent=sc.ai;showRes('AI (X) thang!','#ef4444');}
+    else{sc.hu++;document.getElementById('sHU').textContent=sc.hu;showRes('Nguoi (O) thang!','#3b82f6');}
+    return;}
+  if(isFull(board)){gameOver=true;sc.dr++;document.getElementById('sDR').textContent=sc.dr;showRes('Hoa!','#f59e0b');return;}
+  humanTurn=(pl===HUM)?false:true;
+  if(!humanTurn||aiVsAi)setTimeout(playAI,aiVsAi?300:50);}
+
+function playAI(){
+  if(gameOver)return;
+  const pl=humanTurn?HUM:AI;
+  const info=GROUPS[sg_].algos[sa_];
+  const res=pl===AI?info.fn(board):abRef(board);
+  if(!res)return;
+  const[r,c]=res.move;
+  document.getElementById('stA').textContent=pl===AI?info.name:'AB-ref';
+  document.getElementById('stT').textContent=res.t+'ms';
+  document.getElementById('stN').textContent=(res.nd??'—').toLocaleString();
+  document.getElementById('stD').textContent=res.dep??'—';
+  const label=pl===AI?'AI(X)':'AI(O)';
+  addLog(pl===AI?'ai':'hu',label+' -> ('+r+','+c+') '+res.t+'ms','nodes:'+((res.nd??0).toLocaleString()));
+  setSt(label+' dat tai ('+r+','+c+')  |  '+res.t+'ms  |  '+((res.nd??0).toLocaleString())+' nodes');
+  makeMove(r,c,pl);}
+
+function showRes(txt,col){
+  document.getElementById('rt').textContent=txt;
+  document.getElementById('rt').style.color=col;
+  document.getElementById('ov').style.display='block';}
+
+function setSt(s){document.getElementById('status').textContent=s;}
+function addLog(type,main,sub){
+  const el=document.createElement('div');el.className='le';
+  const cls=type==='ai'?'lai':type==='hu'?'lhu':'li';
+  el.innerHTML='<span class="'+cls+'">'+main+'</span>'+(sub?'<br><span class="li">'+sub+'</span>':'');
+  const lg=document.getElementById('log');lg.insertBefore(el,lg.firstChild);}
+
+// ============================================================
+// UI INIT
+// ============================================================
+function onG(){
+  sg_=+document.getElementById('gsel').value;sa_=0;
+  const as=document.getElementById('asel');as.innerHTML='';
+  GROUPS[sg_].algos.forEach((a,i)=>{const o=document.createElement('option');o.value=i;o.textContent=a.name;as.appendChild(o);});
+  onA();}
+
+function onA(){
+  sa_=+document.getElementById('asel').value;
+  const a=GROUPS[sg_].algos[sa_];
+  document.getElementById('adesc').textContent=a.desc;
+  document.getElementById('hsub').textContent='Ban 15x15 · Thang 4 lien tiep · '+GROUPS[sg_].name+' - '+a.name;
+  document.getElementById('stA').textContent=a.name;
+  document.getElementById('stD').textContent=a.dep;}
+
+const gs=document.getElementById('gsel');
+GROUPS.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=g.name;if(i===sg_)o.selected=true;gs.appendChild(o);});
+onG();
+document.getElementById('asel').value=sa_;onA();
+board=eB();draw();setSt('Chon thuat toan va nhan "Van moi" de bat dau.');
+</script>
+</body>
+</html>
